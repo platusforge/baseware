@@ -5,10 +5,12 @@ FROM node:24-alpine AS base
 WORKDIR /app
 ENV PATH=/app/node_modules/.bin:$PATH
 COPY package.json package-lock.json ./
+COPY packages ./packages
 COPY server/package.json ./server/
 COPY server/prisma ./server/prisma
 COPY server/prisma.config.ts ./server/
-RUN npm ci --workspace=server
+RUN npm ci --workspace=server --workspace=@baseware/security
+RUN npm --workspace @baseware/security run build
 WORKDIR /app/server
 ENV DATABASE_URL=postgresql://placeholder:placeholder@localhost:5432/placeholder
 RUN mkdir -p src

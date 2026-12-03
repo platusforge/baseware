@@ -4,7 +4,7 @@
 
 ## 1. What this boilerplate is
 
-Monorepo: `server/` (Express + Prisma + PostgreSQL) and `web/` (React + Vite). Multi-tenant (organizations, invites, roles), per-org Stripe billing, cookie auth, admin/RBAC, API keys, audit logs, Docker-first, bilingual docs.
+Monorepo: `server/` (Express + Prisma + PostgreSQL), `web/` (React + Vite) and `packages/security/` (`@baseware/security`, schema-free security primitives). Multi-tenant (organizations, invites, roles), per-org Stripe billing, cookie auth, admin/RBAC, API keys, audit logs, Docker-first, bilingual docs.
 
 ## 2. Non-negotiable rules (violations = broken PR)
 
@@ -18,6 +18,7 @@ Monorepo: `server/` (Express + Prisma + PostgreSQL) and `web/` (React + Vite). M
 8. **Prisma generate is mandatory** after schema edits, then `migrate dev`. Never skip. IDs `uuid()`, `@@map("snake_case")`, `active` soft-delete, `createdAt/updatedAt`, indexes on filtered fields. Never return `passwordHash` (omitApi + explicit select).
 9. **Tests:** Jest unit tests only, mocks via constructor, always mock `@/logger`. New service = new `__tests__/services/{domain}/{service}.test.ts` covering happy path + generic-error/no-enumeration for auth.
 10. **Commits/docs in English**, Conventional Commits (`feat:`, `fix:` …), imperative, no trailing period.
+11. **Package boundary.** `packages/security` must stay framework-free: no Prisma, Express, React, `fetch` or `process.env` imports. The app binds config and DB results in `server/src/lib/*` / middleware. Extracting a primitive means: implementation + package test + app wrapper + `npm run build:packages`. Never move schema, HTTP/cookies, services or UI into the package.
 
 ## 3. Decision trees
 
@@ -38,6 +39,10 @@ New UI component?
 
 New billing plan?
 → PLANS in adapters/stripe/stripe-billing-adapter.ts → env STRIPE_PRICE_* → Prisma plan string → pricing-table component → webhook mapping in HandleBillingWebhookService
+
+New shared security primitive?
+→ packages/security/src/{primitive}.ts (no Prisma/Express/env) → package test
+→ re-export/bind in server/src/lib/* or use directly in middleware → build package → server test
 ```
 
 ## 4. File placement cheat sheet
@@ -51,6 +56,8 @@ New billing plan?
 | Controller | `server/src/controllers/` |
 | Route | `server/src/routes/` + mount in `routes/index.ts` |
 | Middleware | `server/src/common/` |
+| Shared security primitive | `packages/security/src/` + `packages/security/__tests__/` |
+| App binding for a package | `server/src/lib/` (env/config only here) |
 | Env | `server/src/env.ts` (Zod; never `process.env` elsewhere) |
 | Page | `web/src/pages/dashboard/{page}/index.tsx` |
 | Component | `web/src/components/{name}/index.tsx + index.module.css` |
@@ -142,6 +149,8 @@ Add a `case` in `HandleBillingWebhookService.execute` (resolve org via metadata 
 - `allowedPages: []` means "all pages" (legacy open mode), `configured:false` blocks. Do not invert.
 - Anonymous `/app/node_modules` volume + `CHOKIDAR_USEPOLLING=1` are required for Docker hot reload.
 - Never store tokens in `localStorage`; frontend sends nothing — cookies ride via `credentials:"include"`.
+- `@baseware/security` resolves to `dist/`; run `npm run build:packages` after changing it or the server/Docker build will use stale types. `server` lifecycle scripts build it automatically outside Docker; the Compose dev command rebuilds it on start.
+- Do not add app imports to `packages/security`; keep it publishable as a standalone package.
 
 ## 8. Definition of done for every task
 
@@ -149,7 +158,8 @@ Add a `case` in `HandleBillingWebhookService.execute` (resolve org via metadata 
 - [ ] Zod validation in service, Edgar-style logs (info in/out, error rethrow)
 - [ ] Auth/membership guards on every new route; no secret logging
 - [ ] Prisma migrate + generate run; seed updated if roles/plans changed
-- [ ] Jest test added/updated and passing (`npm --workspace server test`)
+- [ ] Jest test added/updated and passing (`npm --workspace server test`; package changes also `npm --workspace @baseware/security test`)
+- [ ] `npm run build:packages` run after `packages/security` changes
 - [ ] Frontend route + NAV_ITEMS + i18n keys (en + pt-BR) if UI changed
 - [ ] Docs touched if behavior changed (both languages for user-facing changes)
-- [ ] Verified with `docker compose up --build` (or noted why not) + `tsc --noEmit` both workspaces
+- [ ] Verified with `docker compose up --build` (or noted why not) + `tsc --noEmit` in package, server and web workspaces

@@ -5,6 +5,7 @@
   "license": "MIT",
   "description": "Baseware — professional SaaS starter: Express + React (Vite) + PostgreSQL.",
   "workspaces": [
+    "packages/*",
     "server",
     "web"
   ],
@@ -12,8 +13,9 @@
     "dev": "docker compose up",
     "dev:build": "docker compose up --build",
     "prod": "docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env up -d --build",
-    "test": "npm --workspace server test",
-    "lint": "npm --workspace server run lint & npm --workspace web run lint",
+    "build:packages": "npm --workspace @baseware/security run build",
+    "test": "npm run build:packages && npm --workspace @baseware/security test && npm --workspace server test",
+    "lint": "npm run build:packages && npm --workspace @baseware/security run lint && npm --workspace server run lint && npm --workspace web run lint",
     "prisma:generate": "npm --workspace server run prisma:generate",
     "prisma:migrate": "npm --workspace server run prisma:migrate",
     "db:seed": "npm --workspace server run db:seed",

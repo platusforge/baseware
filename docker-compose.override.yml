@@ -11,9 +11,10 @@ services:
   server:
     build:
       target: development
-    command: tsx watch src/bin/www.ts
+    command: sh -c "npm --prefix /app/packages/security run build && tsx watch src/bin/www.ts"
     volumes:
       - ./server:/app/server
+      - ./packages:/app/packages
       - /app/node_modules
       - /app/server/node_modules
     environment:

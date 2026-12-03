@@ -26,6 +26,7 @@
 ## Stack
 
 - **server**: Express 5, TypeScript strict, Prisma 7 (driver adapter), PostgreSQL 16, Zod 4, Winston + Morgan, Helmet, express-rate-limit, Stripe, Resend, node-cron.
+- **packages/security**: framework-free TOTP/backup codes, PKCE/OAuth helpers, type-tagged JWT factory, hashing and RBAC page policy.
 - **web**: React 19, Vite 8, React Router 7, CSS Modules + CSS variables (dark/light), EN + PT-BR i18n.
 - **infra**: Node 24, Docker Compose (base/override/prod), Nginx SPA + `/api` proxy, Traefik TLS, GH Actions push-to-deploy.
 
@@ -55,6 +56,23 @@ Route → Controller → Service → Repository (interface) → Implementation
 
 Full reference: [`docs/en/`](./docs/en/getting-started.md) and [`docs/pt-BR/`](./docs/pt-BR/inicio-rapido.md).
 
+## Maintenance model (fork-first)
+
+Baseware is fork-first by design: the repository is the unit of upgrade, because
+`User`, `Organization`, `Membership` and `Subscription` are exactly the models you
+customize. Prisma has no model inheritance, so a package that owns the schema
+would become a framework; a package that does not own it cannot ship migrations.
+
+The schema-free primitives are extracted into [`@baseware/security`](./packages/security/README.md):
+TOTP/backup codes, PKCE/OAuth helpers, type-tagged JWT factory, hashing and RBAC
+page policy. The app binds configuration in `server/src/lib/*`; the package never
+imports Prisma, Express, React or `process.env`.
+
+- Upgrade guide: [`UPGRADING.md`](./UPGRADING.md)
+- Security policy: [`SECURITY.md`](./SECURITY.md)
+- Changelog: [`CHANGELOG.md`](./CHANGELOG.md)
+- Release/support model: [`docs/en/releases.md`](./docs/en/releases.md)
+
 ## Auth security (enforced)
 
 - 15-min access + rotating 7-day refresh in `HttpOnly + Secure + SameSite` cookies; tokens are type-tagged (`access`/`refresh`), so a refresh token can never be replayed as an access token. Never `localStorage`.
@@ -76,6 +94,7 @@ Full reference: [`docs/en/`](./docs/en/getting-started.md) and [`docs/pt-BR/`](.
 ## Project structure
 
 ```
+packages/security/                 # schema-free security primitives (workspace package)
 server/src/{routes,controllers,services,repositories,adapters,types,common,constants,lib}
 web/src/{pages,dashboard,components,contexts,routes,services,styles,types}
 docs/{en,pt-BR}/ · AGENTS.md · docker-compose*.yml · .github/workflows/ci.yml
@@ -86,15 +105,18 @@ docs/{en,pt-BR}/ · AGENTS.md · docker-compose*.yml · .github/workflows/ci.yml
 | Command | What |
 |---|---|
 | `docker compose up` | Dev (hot reload both apps) |
-| `npm --workspace server test` | Jest unit tests |
+| `npm run build:packages` | Build `@baseware/security` |
+| `npm --workspace @baseware/security test` | Package unit tests |
+| `npm --workspace server test` | Server Jest unit tests |
 | `npm --workspace server run db:seed` | Demo org + admin + roles |
 | `docker compose exec server npx prisma migrate dev` | New migration |
 | `docker compose exec server npx prisma generate` | Mandatory after schema change |
 
 ## Docs
 
-- English: [`docs/en/getting-started.md`](./docs/en/getting-started.md) · [`billing.md`](./docs/en/billing.md) · [`auth.md`](./docs/en/auth.md) · [`deployment.md`](./docs/en/deployment.md) · [`customization.md`](./docs/en/customization.md)
-- Português: [`docs/pt-BR/`](./docs/pt-BR/inicio-rapido.md)
+- English: [`docs/en/getting-started.md`](./docs/en/getting-started.md) · [`billing.md`](./docs/en/billing.md) · [`auth.md`](./docs/en/auth.md) · [`deployment.md`](./docs/en/deployment.md) · [`customization.md`](./docs/en/customization.md) · [`releases.md`](./docs/en/releases.md)
+- Português: [`docs/pt-BR/`](./docs/pt-BR/inicio-rapido.md) · [`atualizacao.md`](./docs/pt-BR/atualizacao.md) · [`releases.md`](./docs/pt-BR/releases.md)
+- Maintenance: [`UPGRADING.md`](./UPGRADING.md) · [`SECURITY.md`](./SECURITY.md) · [`CHANGELOG.md`](./CHANGELOG.md)
 - AI agents: [`AGENTS.md`](./AGENTS.md) (mandatory reading before generating features)
 
 ## Contributing

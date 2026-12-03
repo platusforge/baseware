@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { logger } from "@/logger";
-import { IPermissionRepository, ResolvedPermissions } from "@/types/repositories/permission-repository";
+import { IPermissionRepository } from "@/types/repositories/permission-repository";
+import type { ResolvedPermissions } from "@/types/repositories/permission-repository";
 
 const schema = z.string().min(1).max(128);
 

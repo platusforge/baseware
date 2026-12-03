@@ -1,6 +1,6 @@
 # Architecture
 
-Monorepo: `server/` (Express + Prisma + PostgreSQL) and `web/` (React + Vite). Multi-tenant (organizations, invites, roles), per-org Stripe billing, cookie auth, admin/RBAC, API keys, audit logs, Docker-first.
+Monorepo: `server/` (Express + Prisma + PostgreSQL), `web/` (React + Vite) and `packages/security/` (`@baseware/security`). Multi-tenant (organizations, invites, roles), per-org Stripe billing, cookie auth, admin/RBAC, API keys, audit logs, Docker-first.
 
 ## Layer chain
 
@@ -11,6 +11,16 @@ Every HTTP request follows `Route → Controller → Service → Repository (int
 - **Service**: Zod validation + business logic + `logger.info` entry/exit + `logger.error` rethrow. No `req/res`. Constructor DI only.
 - **Repository interface**: contract in `types/repositories/`. Implementation in `repositories/{prisma,bcrypt}/`, wired in `repositories/index.ts`.
 - **Adapter**: external integrations (`stripe`, `resend`, `s3`, `oauth`) in `adapters/`, wired in `adapters/index.ts`.
+
+## Shared security package
+
+`packages/security` (`@baseware/security`) owns the schema-free primitives that are
+easy to get wrong and expensive to fork: TOTP/backup codes, PKCE/OAuth helpers,
+the type-tagged JWT factory, `sha256`/token helpers and the RBAC page policy. It
+must not import Prisma, Express, React or `process.env`; the app binds config in
+`server/src/lib/*` and passes repository results into the policy function. Prisma
+schema, HTTP/cookies, services and UI stay app-owned so forks remain upgradeable
+and customizable at the same time. See `docs/en/releases.md`.
 
 ## Auth
 
@@ -30,4 +40,4 @@ Pages in `pages/dashboard/{page}/index.tsx + index.module.css`, components in `c
 
 ## Docker + prod
 
-`docker-compose.yml` (base) + `override` (dev hot reload, anonymous `node_modules`, `CHOKIDAR_USEPOLLING=1`) + `prod` (Traefik TLS, tuned Postgres, daily `db-backup`, named `server-generated` volume). `VITE_API_URL` is build-time. `entrypoint.sh` builds `DATABASE_URL`, runs `migrate deploy`, drops to `appuser`. CI: `tsc` both, Jest, `audit-gate`, Trivy blocking HIGH/CRITICAL, SCP+SSH deploy writing `.env` then deleting it.
+`docker-compose.yml` (base) + `override` (dev hot reload, anonymous `node_modules`, `CHOKIDAR_USEPOLLING=1`) + `prod` (Traefik TLS, tuned Postgres, daily `db-backup`, named `server-generated` volume). `VITE_API_URL` is build-time. `entrypoint.sh` builds `DATABASE_URL`, runs `migrate deploy`, drops to `appuser`. CI: package + server + web `tsc`, package + server Jest, `audit-gate`, Trivy blocking HIGH/CRITICAL, SCP+SSH deploy writing `.env` then deleting it.

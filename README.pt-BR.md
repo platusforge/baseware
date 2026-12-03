@@ -26,6 +26,7 @@
 ## Stack
 
 - **server**: Express 5, TypeScript strict, Prisma 7 (driver adapter), PostgreSQL 16, Zod 4, Winston + Morgan, Helmet, rate-limit, Stripe, Resend, node-cron.
+- **packages/security**: TOTP/backup codes, helpers PKCE/OAuth, factory de JWT type-tagged, hashing e política RBAC de página, sem framework.
 - **web**: React 19, Vite 8, React Router 7, CSS Modules + variáveis CSS (dark/light), i18n EN + PT-BR.
 - **infra**: Node 24, Docker Compose (base/override/prod), Nginx SPA + proxy `/api`, Traefik TLS, deploy via GH Actions.
 
@@ -55,6 +56,23 @@ Route → Controller → Service → Repository (interface) → Implementation
 
 Referência completa: [`docs/pt-BR/`](./docs/pt-BR/inicio-rapido.md) e [`docs/en/`](./docs/en/getting-started.md).
 
+## Modelo de manutenção (fork-first)
+
+O Baseware é fork-first por design: o repositório é a unidade de upgrade, porque
+`User`, `Organization`, `Membership` e `Subscription` são exatamente os modelos
+que você customiza. Prisma não tem herança de model, então um pacote dono do
+schema viraria framework; um pacote que não é dono não entrega migrations.
+
+As primitivas sem schema foram extraídas para [`@baseware/security`](./packages/security/README.md):
+TOTP/backup codes, helpers PKCE/OAuth, factory de JWT type-tagged, hashing e
+política RBAC de página. O app faz o binding de configuração em
+`server/src/lib/*`; o pacote nunca importa Prisma, Express, React ou `process.env`.
+
+- Guia de upgrade: [`UPGRADING.md`](./UPGRADING.md)
+- Política de segurança: [`SECURITY.md`](./SECURITY.md)
+- Changelog: [`CHANGELOG.md`](./CHANGELOG.md)
+- Modelo de release/suporte: [`docs/pt-BR/releases.md`](./docs/pt-BR/releases.md)
+
 ## Segurança de auth (obrigatória)
 
 - Access 15min + refresh rotativo 7 dias em cookies `HttpOnly + Secure + SameSite`; tokens marcados por tipo (`access`/`refresh`), então um refresh nunca vale como access. Nunca `localStorage`.
@@ -74,6 +92,7 @@ Referência completa: [`docs/pt-BR/`](./docs/pt-BR/inicio-rapido.md) e [`docs/en
 ## Estrutura
 
 ```
+packages/security/                 # primitivas de segurança sem schema (workspace)
 server/src/{routes,controllers,services,repositories,adapters,types,common,constants,lib}
 web/src/{pages,dashboard,components,contexts,routes,services,styles,types}
 docs/{en,pt-BR}/ · AGENTS.md · docker-compose*.yml · .github/workflows/ci.yml
@@ -84,15 +103,18 @@ docs/{en,pt-BR}/ · AGENTS.md · docker-compose*.yml · .github/workflows/ci.yml
 | Comando | Para quê |
 |---|---|
 | `docker compose up` | Dev (hot reload nos dois apps) |
-| `npm --workspace server test` | Testes unitários Jest |
+| `npm run build:packages` | Build do `@baseware/security` |
+| `npm --workspace @baseware/security test` | Testes unitários do pacote |
+| `npm --workspace server test` | Testes unitários Jest do server |
 | `npm --workspace server run db:seed` | Org demo + admin + roles |
 | `docker compose exec server npx prisma migrate dev` | Nova migration |
 | `docker compose exec server npx prisma generate` | Obrigatório após mudar schema |
 
 ## Documentação
 
-- Português: [`inicio-rapido.md`](./docs/pt-BR/inicio-rapido.md) · [`billing.md`](./docs/pt-BR/billing.md) · [`auth.md`](./docs/pt-BR/auth.md) · [`deploy.md`](./docs/pt-BR/deploy.md) · [`customizacao.md`](./docs/pt-BR/customizacao.md)
-- English: [`docs/en/`](./docs/en/getting-started.md)
+- Português: [`inicio-rapido.md`](./docs/pt-BR/inicio-rapido.md) · [`billing.md`](./docs/pt-BR/billing.md) · [`auth.md`](./docs/pt-BR/auth.md) · [`deploy.md`](./docs/pt-BR/deploy.md) · [`customizacao.md`](./docs/pt-BR/customizacao.md) · [`releases.md`](./docs/pt-BR/releases.md) · [`atualizacao.md`](./docs/pt-BR/atualizacao.md)
+- English: [`docs/en/`](./docs/en/getting-started.md) · [`releases.md`](./docs/en/releases.md)
+- Manutenção: [`atualizacao.md`](./docs/pt-BR/atualizacao.md) · [`UPGRADING.md`](./UPGRADING.md) (EN) · [`SECURITY.md`](./SECURITY.md) · [`CHANGELOG.md`](./CHANGELOG.md)
 - Agentes de IA: [`AGENTS.md`](./AGENTS.md) (leitura obrigatória antes de gerar features)
 
 ## Contribuindo

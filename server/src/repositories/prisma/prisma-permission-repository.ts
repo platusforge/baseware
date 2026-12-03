@@ -1,6 +1,7 @@
 import { prisma } from "@/prisma";
 import { logger } from "@/logger";
-import { IPermissionRepository, ResolvedPermissions } from "@/types/repositories/permission-repository";
+import { IPermissionRepository } from "@/types/repositories/permission-repository";
+import type { ResolvedPermissions } from "@/types/repositories/permission-repository";
 
 function toSet(v: unknown): string[] {
   return Array.isArray(v) ? (v as string[]) : [];

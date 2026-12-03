@@ -21,10 +21,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Build shared packages
+        run: npm run build:packages
+
       - name: Generate Prisma client
         run: npm --workspace server run prisma:generate
         env:
           DATABASE_URL: postgresql://test:test@localhost:5432/test
+
+      - name: Typecheck shared packages
+        run: npm --workspace @baseware/security run lint
 
       - name: Typecheck server
         run: npm --workspace server run lint
@@ -32,7 +38,10 @@ jobs:
       - name: Typecheck web
         run: npm --workspace web run lint
 
-      - name: Unit tests
+      - name: Unit tests (shared packages)
+        run: npm --workspace @baseware/security test
+
+      - name: Unit tests (server)
         run: npm --workspace server test
         env:
           NODE_ENV: test

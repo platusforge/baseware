@@ -1,10 +1,6 @@
-export type ResolvedPermissions = {
-  isAdmin: boolean;
-  /** Empty array = all pages (legacy open mode). Non-empty = allowlist. */
-  allowedPages: string[];
-  /** False blocks everything (except admins). */
-  configured: boolean;
-};
+import type { ResolvedPermissions } from "@baseware/security";
+
+export type { ResolvedPermissions };
 
 export type IPermissionRepository = {
   resolve: (userId: string) => Promise<ResolvedPermissions>;

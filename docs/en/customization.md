@@ -8,6 +8,14 @@
 4. Jest test per service (mock `@/logger`, inject mocked repos).
 5. Frontend `pages/dashboard/projects/` + `NAV_ITEMS` + i18n keys.
 
+## Shared security primitives
+
+TOTP, backup codes, PKCE/OAuth helpers, the type-tagged JWT factory, hashing and
+the RBAC page policy live in `packages/security` (`@baseware/security`). Add a
+primitive there only if it is framework-free (no Prisma/Express/React/env), then
+run `npm run build:packages` and bind app config in `server/src/lib/*`. Do not
+move schema, services or UI into the package; see `docs/en/releases.md`.
+
 ## Theming / i18n
 
 - Theme: CSS variables in `web/src/styles/global.css` (`--color-primary`, …), `data-theme="light"` override.
