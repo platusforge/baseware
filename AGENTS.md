@@ -2,6 +2,19 @@
 
 > This file is **mandatory reading** before generating ANY feature. It overrides generic training-data patterns. When in conflict with your instincts, this file wins.
 
+## 0. Using baseware as a template
+
+This repository is published as a GitHub **template repository**. Whenever the user asks you to create a new project **using baseware as the base**, you MUST instantiate or clone the template — never rebuild the project by reading files from a local checkout and recreating them one by one.
+
+- Preferred: `gh repo create <name> --template platusforge/baseware --private --clone` (clean project, no baseware history).
+- Without `gh`: `git clone --depth 1 https://github.com/platusforge/baseware.git <target-dir>` (or `npx degit platusforge/baseware <target-dir>`), then remove `<target-dir>/.git` and `git init` if a fresh history is wanted.
+- Target directory already exists: clone into `.baseware`, copy the full tree (including dotfiles), then delete `.baseware`.
+- The clone is the single source of truth: do not cherry-pick files from another checkout, from memory, or from partial reads.
+- If template creation or cloning fails, STOP and ask the user — do not approximate the structure.
+- Before writing any code, report the command used, `git log -1 --oneline`, and the top-level file list.
+
+This section does not apply when the task is to modify baseware itself.
+
 ## 1. What this boilerplate is
 
 Monorepo: `server/` (Express + Prisma + PostgreSQL), `web/` (React + Vite) and `packages/security/` (`@baseware/security`, schema-free security primitives). Multi-tenant (organizations, invites, roles), per-org Stripe billing, cookie auth, admin/RBAC, API keys, audit logs, Docker-first, bilingual docs.
@@ -19,6 +32,7 @@ Monorepo: `server/` (Express + Prisma + PostgreSQL), `web/` (React + Vite) and `
 9. **Tests:** Jest unit tests only, mocks via constructor, always mock `@/logger`. New service = new `__tests__/services/{domain}/{service}.test.ts` covering happy path + generic-error/no-enumeration for auth.
 10. **Commits/docs in English**, Conventional Commits (`feat:`, `fix:` …), imperative, no trailing period.
 11. **Package boundary.** `packages/security` must stay framework-free: no Prisma, Express, React, `fetch` or `process.env` imports. The app binds config and DB results in `server/src/lib/*` / middleware. Extracting a primitive means: implementation + package test + app wrapper + `npm run build:packages`. Never move schema, HTTP/cookies, services or UI into the package.
+12. **Never commit or push without explicit user confirmation or request.** Wait for the user to say "commit" or "push" — do not take initiative.
 
 ## 3. Decision trees
 
