@@ -23,6 +23,46 @@
 
 **License:** MIT — free for commercial use, modification, distribution and resale. No per-project tiers, no seat limits, no license keys. Paid kits charge $199–$349; Baseware is free.
 
+## Project specifications
+
+> **Template section.** Baseware is a starter, so it has no product-specific
+> requirements: the inherited capabilities are listed in
+> [Why Baseware](#why-baseware). When you derive a project from this template,
+> replace the placeholders below and keep this section as the single source of
+> truth for scope. Product architecture: [`architecture.md`](./architecture.md).
+
+### Product overview
+
+- **Problem:** `<the problem this product solves>`
+- **Target users:** `<personas and segments>`
+- **Value proposition:** `<why this product, why now>`
+- **Non-goals:** `<what the product deliberately does not do>`
+
+### Functional requirements
+
+| ID | Requirement | Priority | Status |
+|---|---|---|---|
+| FR-1 | `<...>` | Must | Planned |
+| FR-2 | `<...>` | Should | Planned |
+
+### Non-functional requirements
+
+| ID | Area | Requirement |
+|---|---|---|
+| NFR-1 | Security | Cookie-only auth, bcrypt-12, rate limits, no secrets in logs (inherited) |
+| NFR-2 | Performance | `<p95 latency / throughput targets>` |
+| NFR-3 | Availability | `<SLO / RTO / RPO>` |
+| NFR-4 | Compliance | `<LGPD / GDPR / SOC 2>` |
+| NFR-5 | i18n | `<supported locales>` |
+
+### Constraints and assumptions
+
+- `<budget, deadline, team, integrations, regulatory constraints>`
+
+### Success metrics
+
+- `<metric, target, measurement window>`
+
 ## Stack
 
 - **server**: Express 5, TypeScript strict, Prisma 7 (driver adapter), PostgreSQL 16, Zod 4, Winston + Morgan, Helmet, express-rate-limit, Stripe, Resend, node-cron.
@@ -54,7 +94,7 @@ Route → Controller → Service → Repository (interface) → Implementation
 
 - Routes own paths + middleware stacking only. Controllers parse → call → respond (no logic, no logging). Services own validation (Zod), business logic, logging. Repositories own data access behind interfaces. DI is manual in `server/src/repositories/index.ts` and `server/src/adapters/index.ts`. `@/` maps to `src/` on both sides. All filenames lowercase kebab-case. Commits in English, Conventional Commits.
 
-Full reference: [`docs/en/`](./docs/en/getting-started.md) and [`docs/pt-BR/`](./docs/pt-BR/inicio-rapido.md).
+Full reference: [`docs/en/`](./docs/en/getting-started.md) and [`docs/pt-BR/`](./docs/pt-BR/inicio-rapido.md). Product-level decisions: [`architecture.md`](./architecture.md).
 
 ## Maintenance model (fork-first)
 
@@ -97,7 +137,7 @@ imports Prisma, Express, React or `process.env`.
 packages/security/                 # schema-free security primitives (workspace package)
 server/src/{routes,controllers,services,repositories,adapters,types,common,constants,lib}
 web/src/{pages,dashboard,components,contexts,routes,services,styles,types}
-docs/{en,pt-BR}/ · AGENTS.md · docker-compose*.yml · .github/workflows/ci.yml
+docs/{en,pt-BR}/ · AGENTS.md · architecture.md · docker-compose*.yml · .github/workflows/ci.yml
 ```
 
 ## Scripts
@@ -114,6 +154,7 @@ docs/{en,pt-BR}/ · AGENTS.md · docker-compose*.yml · .github/workflows/ci.yml
 
 ## Docs
 
+- Architecture: [`architecture.md`](./architecture.md) · [`docs/en/architecture.md`](./docs/en/architecture.md) · [`docs/pt-BR/architecture.md`](./docs/pt-BR/architecture.md)
 - English: [`docs/en/getting-started.md`](./docs/en/getting-started.md) · [`billing.md`](./docs/en/billing.md) · [`auth.md`](./docs/en/auth.md) · [`deployment.md`](./docs/en/deployment.md) · [`customization.md`](./docs/en/customization.md) · [`releases.md`](./docs/en/releases.md)
 - Português: [`docs/pt-BR/`](./docs/pt-BR/inicio-rapido.md) · [`atualizacao.md`](./docs/pt-BR/atualizacao.md) · [`releases.md`](./docs/pt-BR/releases.md)
 - Maintenance: [`UPGRADING.md`](./UPGRADING.md) · [`SECURITY.md`](./SECURITY.md) · [`CHANGELOG.md`](./CHANGELOG.md)

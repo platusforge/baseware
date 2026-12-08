@@ -23,6 +23,46 @@
 
 **Licença:** MIT — livre para uso comercial, modificação, distribuição e revenda. Sem tiers por projeto, sem limite de seats, sem license keys. Boilerplates pagos cobram $199–$349; o Baseware é grátis.
 
+## Especificações do projeto
+
+> **Seção de template.** O Baseware é um starter, então não tem requisitos
+> específicos de produto: as capacidades herdadas estão em
+> [Por que o Baseware](#por-que-o-baseware). Quando derivar um projeto deste
+> template, substitua os placeholders abaixo e mantenha esta seção como a fonte
+> única da verdade para o escopo. Arquitetura do produto: [`architecture.md`](./architecture.md).
+
+### Visão do produto
+
+- **Problema:** `<o problema que o produto resolve>`
+- **Usuários-alvo:** `<personas e segmentos>`
+- **Proposta de valor:** `<por que este produto, por que agora>`
+- **Fora de escopo:** `<o que o produto deliberadamente não faz>`
+
+### Requisitos funcionais
+
+| ID | Requisito | Prioridade | Status |
+|---|---|---|---|
+| RF-1 | `<...>` | Obrigatório | Planejado |
+| RF-2 | `<...>` | Desejável | Planejado |
+
+### Requisitos não funcionais
+
+| ID | Área | Requisito |
+|---|---|---|
+| RNF-1 | Segurança | Auth só por cookie, bcrypt-12, rate limits, nenhum segredo em log (herdado) |
+| RNF-2 | Performance | `<metas de latência p95 / throughput>` |
+| RNF-3 | Disponibilidade | `<SLO / RTO / RPO>` |
+| RNF-4 | Compliance | `<LGPD / GDPR / SOC 2>` |
+| RNF-5 | i18n | `<locales suportados>` |
+
+### Restrições e premissas
+
+- `<orçamento, prazo, equipe, integrações, restrições regulatórias>`
+
+### Métricas de sucesso
+
+- `<métrica, meta, janela de medição>`
+
 ## Stack
 
 - **server**: Express 5, TypeScript strict, Prisma 7 (driver adapter), PostgreSQL 16, Zod 4, Winston + Morgan, Helmet, rate-limit, Stripe, Resend, node-cron.
@@ -54,7 +94,7 @@ Route → Controller → Service → Repository (interface) → Implementation
 
 - Routes só têm paths + middlewares. Controllers fazem parse → call → respond (sem lógica, sem log). Services têm validação (Zod), regra de negócio e logs. Repositories têm acesso a dados atrás de interfaces. DI manual em `server/src/repositories/index.ts` e `server/src/adapters/index.ts`. `@/` aponta para `src/` nos dois lados. Arquivos sempre em kebab-case minúsculo. Commits em inglês, Conventional Commits.
 
-Referência completa: [`docs/pt-BR/`](./docs/pt-BR/inicio-rapido.md) e [`docs/en/`](./docs/en/getting-started.md).
+Referência completa: [`docs/pt-BR/`](./docs/pt-BR/inicio-rapido.md) e [`docs/en/`](./docs/en/getting-started.md). Decisões do produto: [`architecture.md`](./architecture.md).
 
 ## Modelo de manutenção (fork-first)
 
@@ -95,7 +135,7 @@ política RBAC de página. O app faz o binding de configuração em
 packages/security/                 # primitivas de segurança sem schema (workspace)
 server/src/{routes,controllers,services,repositories,adapters,types,common,constants,lib}
 web/src/{pages,dashboard,components,contexts,routes,services,styles,types}
-docs/{en,pt-BR}/ · AGENTS.md · docker-compose*.yml · .github/workflows/ci.yml
+docs/{en,pt-BR}/ · AGENTS.md · architecture.md · docker-compose*.yml · .github/workflows/ci.yml
 ```
 
 ## Scripts
@@ -112,6 +152,7 @@ docs/{en,pt-BR}/ · AGENTS.md · docker-compose*.yml · .github/workflows/ci.yml
 
 ## Documentação
 
+- Arquitetura: [`architecture.md`](./architecture.md) · [`docs/pt-BR/architecture.md`](./docs/pt-BR/architecture.md) · [`docs/en/architecture.md`](./docs/en/architecture.md)
 - Português: [`inicio-rapido.md`](./docs/pt-BR/inicio-rapido.md) · [`billing.md`](./docs/pt-BR/billing.md) · [`auth.md`](./docs/pt-BR/auth.md) · [`deploy.md`](./docs/pt-BR/deploy.md) · [`customizacao.md`](./docs/pt-BR/customizacao.md) · [`releases.md`](./docs/pt-BR/releases.md) · [`atualizacao.md`](./docs/pt-BR/atualizacao.md)
 - English: [`docs/en/`](./docs/en/getting-started.md) · [`releases.md`](./docs/en/releases.md)
 - Manutenção: [`atualizacao.md`](./docs/pt-BR/atualizacao.md) · [`UPGRADING.md`](./UPGRADING.md) (EN) · [`SECURITY.md`](./SECURITY.md) · [`CHANGELOG.md`](./CHANGELOG.md)
