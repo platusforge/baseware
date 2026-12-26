@@ -5,6 +5,7 @@ name: baseware
 
 services:
   db:
+    container_name: baseware-db
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: ${DB_USER}
@@ -15,6 +16,7 @@ services:
     networks: [app-network]
 
   server:
+    container_name: baseware-server
     build:
       context: .
       dockerfile: ./server/dockerfile
@@ -66,6 +68,7 @@ services:
     depends_on: [db]
 
   web:
+    container_name: baseware-web
     build:
       context: .
       dockerfile: ./web/dockerfile
