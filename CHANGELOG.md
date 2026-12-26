@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The reference app uses semver tags; `@baseware/security` has its own version and
 follows the policy in [`SECURITY.md`](./SECURITY.md).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-26
 
 ### Added
 
@@ -20,9 +20,14 @@ follows the policy in [`SECURITY.md`](./SECURITY.md).
 - `docs/en/releases.md` and `docs/pt-BR/releases.md`: release and support model.
 - `npm run build:packages`, package typecheck/tests in CI, and a package build
   step in the Docker development image.
+- `HOST` env var (default `0.0.0.0`) to configure the bind address of the API
+  and Vite dev servers.
+- Explicit `container_name` values for the Compose services (`baseware-*`).
 
 ### Changed
 
+- `AGENTS.md` now requires renaming the Compose project and container names to
+  the derived project name.
 - Auth/MFA/OAuth/JWT/RBAC primitives moved out of `server/src/lib` into
   `@baseware/security`; `server/src/lib/*` now binds configuration and re-exports
   the stable app-facing API.
