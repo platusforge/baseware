@@ -4,6 +4,6 @@ import { logger } from "@/logger";
 
 const app = createApp();
 
-app.listen(env.SERVER_PORT, () => {
-  logger.info(`Server listening on :${env.SERVER_PORT}`);
+app.listen(env.SERVER_PORT, env.HOST, () => {
+  logger.info(`Server listening on ${env.HOST}:${env.SERVER_PORT}`);
 });

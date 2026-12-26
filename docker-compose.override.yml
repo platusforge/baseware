@@ -19,6 +19,7 @@ services:
       - /app/server/node_modules
     environment:
       - DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
+      - HOST=${HOST:-0.0.0.0}
       - CHOKIDAR_USEPOLLING=1
     ports: ["${SERVER_PORT:-3000}:${SERVER_PORT:-3000}"]
     depends_on:
@@ -32,5 +33,6 @@ services:
       - /app/node_modules
       - /app/web/node_modules
     environment:
+      - HOST=${HOST:-0.0.0.0}
       - CHOKIDAR_USEPOLLING=1
     ports: ["5173:5173"]

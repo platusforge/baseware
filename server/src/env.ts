@@ -10,6 +10,7 @@ const envSchema = z.object({
   REFRESH_TOKEN_TTL: z.string().default("7d"),
   COOKIE_DOMAIN: z.string().optional(),
   SERVER_PORT: z.coerce.number().default(3000),
+  HOST: z.string().min(1).default("0.0.0.0"),
   FRONTEND_URL: z.string().default("http://localhost:5173"),
   API_PUBLIC_URL: z.string().default("http://localhost:3000"),
   BCRYPT_COST: z.coerce.number().default(12),
