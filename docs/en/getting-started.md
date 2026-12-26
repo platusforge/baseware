@@ -25,4 +25,4 @@ Open `http://localhost:5173` and log in with `admin@example.com / Change-me-123!
 
 ## Environment matrix
 
-See `.env.example`. Server validates everything with Zod in `server/src/env.ts` and exits(1) on missing vars. `HOST` sets the bind address of the API and Vite dev servers (default `0.0.0.0`, required inside Docker). Frontend build-time vars (`VITE_*`) require `docker compose build` after changes.
+See `.env.example`. Server validates everything with Zod in `server/src/env.ts` and exits(1) on missing vars. `HOST` sets the host interface where dev ports are published (`127.0.0.1` by default; use a VPN/LAN IP or `0.0.0.0` only when intended), while containers bind `0.0.0.0`. Frontend build-time vars (`VITE_*`) require `docker compose build` after changes.

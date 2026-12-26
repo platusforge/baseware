@@ -25,4 +25,4 @@ Abra `http://localhost:5173` e entre com `admin@example.com / Change-me-123!`.
 
 ## Variáveis de ambiente
 
-Ver `.env.example`. O server valida tudo com Zod em `server/src/env.ts` e sai com exit(1) se faltar algo. `HOST` define o endereço de bind da API e do dev server do Vite (padrão `0.0.0.0`, necessário no Docker). Vars `VITE_*` são build-time: após mudar, rode `docker compose build`.
+Ver `.env.example`. O server valida tudo com Zod em `server/src/env.ts` e sai com exit(1) se faltar algo. `HOST` define a interface do host onde as portas de dev são publicadas (`127.0.0.1` por padrão; use um IP de VPN/LAN ou `0.0.0.0` apenas quando intencional), enquanto os containers fazem bind em `0.0.0.0`. Vars `VITE_*` são build-time: após mudar, rode `docker compose build`.

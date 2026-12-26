@@ -9,6 +9,16 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
     },
-    server: { host: env.HOST || "0.0.0.0", port: 5173 },
+    server: {
+      host: env.HOST || "0.0.0.0",
+      port: 5173,
+      proxy: {
+        "/api": {
+          target: env.API_PROXY_TARGET || "http://localhost:3000",
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/api/, ""),
+        },
+      },
+    },
   };
 });
