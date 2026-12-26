@@ -12,6 +12,7 @@ This repository is published as a GitHub **template repository**. Whenever the u
 - The clone is the single source of truth: do not cherry-pick files from another checkout, from memory, or from partial reads.
 - If template creation or cloning fails, STOP and ask the user — do not approximate the structure.
 - Before writing any code, report the command used, `git log -1 --oneline`, and the top-level file list.
+- Rename the default containers to the project name: change the Compose project name and any explicit `container_name` fields from `baseware` to `<project>` (e.g. `name: <project>` in `docker-compose.yml` and `container_name: <project>-server`), so containers, networks and volumes use `<project>-*` instead of `baseware-*`. Update docs, CI and scripts that reference the old names.
 
 This section does not apply when the task is to modify baseware itself.
 
